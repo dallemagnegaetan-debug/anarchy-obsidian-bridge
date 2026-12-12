@@ -1,0 +1,28 @@
+# Pilote Écho : fiche joueur Atlas
+
+Coffre jetable uniquement. Ce pilote n'est pas une migration du coffre de campagne.
+
+## Générer et vérifier
+
+```sh
+node tests/bridge-smoke.cjs
+node tests/atlas-player-fixture.cjs --generate
+```
+
+La commande crée un nouveau répertoire temporaire avec un pack Bridge et les données de projection. Le pack contient un modèle natif Atlas, une fiche fictive et le rappel de test. L'importeur du Bridge accepte le pack ; l'installation dans un coffre réel n'est pas nécessaire.
+
+Les tests du Bridge vérifient que le désavantage persiste entre deux jets, que **Fin de narration** rétablit le seuil sans décocher la blessure, et que le contrecoup du stim patch augmente les blessures à son expiration.
+
+Les tests de projection ont été exécutés contre [Atlas 0.23.0, révision 601aa3d](https://github.com/atlas-vtt/atlas-vtt/tree/601aa3d3def9c4282959ff7f1a2d078655002c16). Pour les rejouer, copier `atlas-projection.test.ts` dans le checkout Atlas sous `tests/unit/online/gm/statblockSheet/anarchyProjection.test.ts`, puis exécuter :
+
+```sh
+ANARCHY_PROJECTION=/chemin/vers/projection.json npx vitest run --project unit tests/unit/online/gm/statblockSheet/anarchyProjection.test.ts
+```
+
+Le code Atlas transforme la fiche en une fiche joueur valide : le moniteur de blessures et les jets natifs sont présents dans la projection. Le moteur Atlas compte les réussites à 5+ et 6+, et les réussites du groupe Risque valent double sans relancer ses dés. Le résultat conserve les faces du groupe Risque pour un décompte manuel des 1. Les boutons sont des jets d'essai à réserve fixe, pas encore des jets dynamiques avec RR et complications.
+
+## Vérification en ligne qui reste à faire
+
+Héberger une table jetable depuis Obsidian avec un compte MJ autorisé sur Atlas Online. Attribuer Écho à un siège de test et rejoindre depuis une autre session de navigateur, sans inviter de joueur ni partager le coffre. Vérifier la fiche, le journal des jets et la lisibilité des dés de risque. Modifier les compteurs côté MJ et vérifier le rafraîchissement côté joueur.
+
+Le bouton Anarchy **Fin de narration** n'est pas dans la projection native. La fiche de test propose deux seuils explicites ; elle ne sélectionne pas le seuil automatiquement. Aucun test de cette branche n'établit la synchronisation avec le relais Atlas Online ni le fonctionnement de ce bouton dans un navigateur.
