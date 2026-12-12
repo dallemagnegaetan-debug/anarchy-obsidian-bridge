@@ -67,9 +67,32 @@ async function main() {
   assert.ok(suite.length > 0);
   assert.deepEqual(Array.from(suite.filter(r => r.status !== 'pass')), []);
   const bridge = new Bridge();
-  bridge.app = {vault: {adapter}, workspace: {iterateAllLeaves() {}, on() {}}};
+  let metadataChanged, current, writes = 0;
+  bridge.app = {
+    vault: {adapter}, workspace: {iterateAllLeaves() {}, on() {}},
+    metadataCache: {on(event, cb) { assert.equal(event, 'changed'); metadataChanged = cb; }},
+    fileManager: {async processFrontMatter(_file, cb) { writes++; cb(current); }},
+  };
   bridge.manifest = manifest;
   await bridge.onload();
+
+  const pc = {path:'05 - Personnages et PNJ/Runners/Echo.md'};
+  const eligible = {'atlas-template':'anarchy-runner-studio-a2080r', anarchyAtlasPilot:true};
+  current = {...eligible, other:'do not touch'};
+  await metadataChanged(pc, '', {frontmatter:current});
+  assert.equal(current.anarchyAtlasPilotRoll, '6d6cs>=5');
+  await metadataChanged(pc, '', {frontmatter:current});
+  assert.equal(writes, 1, 'cached identical projection does not trigger a write');
+  current = {...current, woundLight:1};
+  await metadataChanged(pc, '', {frontmatter:current});
+  assert.equal(current.anarchyAtlasPilotRoll, '6d6cs>=6');
+  assert.equal(current.other, 'do not touch');
+  current = {...current, anarchyAtlasPilot:false};
+  await metadataChanged(pc, '', {frontmatter:current});
+  assert.equal(writes, 2, 'non-opt-in character is not modified');
+  current = {...current, anarchyAtlasPilot:true};
+  await metadataChanged({path:'Notes/NotARunner.md'}, '', {frontmatter:current});
+  assert.equal(writes, 2, 'only a runner note in the intended folder may be written');
 
   const baseline = JSON.stringify({format:'anarchy-cards-v1', cards:[]});
   files.set(CARD_PATH, baseline);

@@ -26,3 +26,11 @@ Le code Atlas transforme la fiche en une fiche joueur valide : le moniteur de bl
 Héberger une table jetable depuis Obsidian avec un compte MJ autorisé sur Atlas Online. Attribuer Écho à un siège de test et rejoindre depuis une autre session de navigateur, sans inviter de joueur ni partager le coffre. Vérifier la fiche, le journal des jets et la lisibilité des dés de risque. Modifier les compteurs côté MJ et vérifier le rafraîchissement côté joueur.
 
 Le bouton Anarchy **Fin de narration** n'est pas dans la projection native. La fiche de test propose deux seuils explicites ; elle ne sélectionne pas le seuil automatiquement. Aucun test de cette branche n'établit la synchronisation avec le relais Atlas Online ni le fonctionnement de ce bouton dans un navigateur.
+
+## Résultat de table réelle et correction candidate
+
+Lors d'une session pilote Atlas Online, Écho a été attribué à un siège de test. Les trois jets explicites ont été reçus dans le journal joueur. Une modification depuis le navigateur a montré que le champ numérique de compteur pouvait changer la capacité plutôt que l'état de blessure. Depuis Obsidian, cocher une blessure a synchronisé les cases vers le navigateur ; **Fin de narration** a retiré le désavantage sans décocher les cases. La table de test a ensuite été arrêtée.
+
+Sur cette branche, le modèle Runner rend le compteur visible mais non modifiable dans le navigateur. Le coffre de test peut aussi utiliser un quatrième contrôle, **Influence automatique**, à réserve fixe et sans dés de risque. Pour la fiche explicitement marquée `anarchyAtlasPilot: true`, le Bridge reflète dans ce contrôle le seuil calculé avec le moteur de blessures, y compris à l'expiration de l'effet. Le jet devient indisponible si le personnage est incapacité. Le modèle existant et les fiches ordinaires ne sont pas modifiés automatiquement. Ne pas importer le modèle enrichi du pilote dans un coffre de campagne.
+
+Cette correction passe les tests du Bridge et les quatre tests de projection d'Atlas 0.23.0. Elle doit encore repasser sur la vraie table Online : case non modifiable côté joueur, transition automatique 5+ → 6+ → 5+, puis vérification que les cases restent cochées. Les dés de risque, RR et complications ne sont pas automatisés par le bouton pilote.

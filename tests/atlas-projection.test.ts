@@ -53,6 +53,15 @@ describe('Anarchy native Atlas player projection', () => {
     expect(result.rolls).toHaveLength(6);
     expect(result.rolls[0]).toMatchObject({label:'Risque',value:1});
   });
+  it('projects just the current automatic threshold, as a read-only native roll', () => {
+    for (const [mode,formula] of [['normal','6d6cs>=5'],['disadvantaged','6d6cs>=6'],['blocked','Jet indisponible']]) {
+      const p=draw({...fixture.runner,anarchyAtlasPilotRoll:formula});
+      const found=p.blocks.find(n=>n.k==='value'&&n.value.label?.startsWith('Influence automatique'));
+      if(found?.k!=='value') throw new Error('Missing pilot control');
+      expect(found.value.field).toBeNull();
+      expect(found.value.roll).toBe(mode==='blocked'?undefined:formula);
+    }
+  });
   it('does not expose local Anarchy state or invent a remote expiration control', () => {
     const p = draw({...fixture.runner,anarchyWounds:{light:1,grave:0,incap:0,lightMax:2,graveMax:1,pending:true},
       woundCounters: fixture.runner.woundCounters.map((x: { used:number },i: number)=>({...x,used:i===0?1:0})),
@@ -61,6 +70,6 @@ describe('Anarchy native Atlas player projection', () => {
     expect(encoded).not.toContain('GM_SENTINEL');
     expect(encoded).not.toContain('Fin de narration');
     expect(encoded).not.toContain('"pending"');
-    expect(p.blocks.find(n => n.k === 'counters')).toMatchObject({counters: [{name:'Légères',used:1},{name:'Graves',used:0},{name:'Incapacitante',used:0}]});
+    expect(p.blocks.find(n => n.k === 'counters')).toMatchObject({field:null,counters: [{name:'Légères',used:1},{name:'Graves',used:0},{name:'Incapacitante',used:0}]});
   });
 });

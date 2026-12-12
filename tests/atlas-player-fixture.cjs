@@ -9,10 +9,11 @@ const context = { module: { exports: {} }, require(id) {
   assert.equal(id, 'obsidian');
   return { Plugin: class {}, Modal: class {}, ItemView: class {} };
 } };
-vm.runInNewContext(bundle.files['main.js'] + '\nmodule.exports.fixture = {RUNNER_TEMPLATE, nativeWounds, woundAdd, woundCounters, clearLightCondition, changeStim, stimActive, advantageBalance, overlayModel, validate};', context);
+vm.runInNewContext(bundle.files['main.js'] + '\nmodule.exports.fixture = {RUNNER_TEMPLATE, atlasPilotFormula, nativeWounds, woundAdd, woundCounters, clearLightCondition, changeStim, stimActive, advantageBalance, overlayModel, validate};', context);
 const m = context.module.exports.fixture;
 const template = structuredClone(m.RUNNER_TEMPLATE);
 const nativeRolls = [
+  ['anarchyAtlasPilotRoll', 'Influence automatique (pilote sans dés de risque)', '6d6cs>=5'],
   ['testInfluenceNormal', 'Influence normale (test, sans dés de risque)', '6d6cs>=5'],
   ['testInfluenceDis', 'Influence désavantagée (test, sans dés de risque)', '6d6cs>=6'],
   ['testInfluenceRisk', 'Influence normale (test, dés de risque visibles)', '2*2d6cs>=5[Risque]+4d6cs>=5'],
@@ -26,6 +27,7 @@ for (const [index,[key,label]] of nativeRolls.entries()) {
 }
 const runner = {
   statblock: true,
+  anarchyAtlasPilot: true,
   'atlas-template': template.id,
   name: 'Écho — test Anarchy',
   type: 'Runner de test',
@@ -55,21 +57,28 @@ function roll(d) {
 }
 let d = roundTrip(runner);
 assert.deepEqual(roll(d), [5, 3]);
+assert.equal(m.atlasPilotFormula(d), '6d6cs>=5');
 record(d, 1);
 assert.deepEqual(roll(d), [6, 1]);
+assert.equal(m.atlasPilotFormula(d), '6d6cs>=6');
 assert.deepEqual(roll(d), [6, 1]);
+assert.equal(m.atlasPilotFormula(d), '6d6cs>=6');
 assert.equal(m.clearLightCondition(d, m.nativeWounds(d)), true);
 d = roundTrip(d);
 assert.deepEqual(roll(d), [5, 3]);
+assert.equal(m.atlasPilotFormula(d), '6d6cs>=5');
 assert.equal(d.woundCounters[0].used, 1);
 assert.equal(m.clearLightCondition(d), false);
 record(d, 2);
 assert.deepEqual(roll(d), [6, 1]);
+assert.equal(m.atlasPilotFormula(d), '6d6cs>=6');
 m.changeStim(d, true);
 assert.deepEqual(roll(roundTrip(d)), [5, 3]);
+assert.equal(m.atlasPilotFormula(d), '6d6cs>=5');
 m.changeStim(d, false);
 d = roundTrip(d);
 assert.deepEqual(roll(d), [6, 1]);
+assert.equal(m.atlasPilotFormula(d), '6d6cs>=6');
 assert.equal(d.woundCounters[0].used, 2);
 assert.equal(d.woundCounters[1].used, 1);
 assert.throws(() => m.changeStim(d, false), /Aucun stim/);
@@ -90,4 +99,5 @@ if (process.argv.includes('--generate')) {
   fs.writeFileSync(path.join(dest,'projection.json'), JSON.stringify({template,runner},null,2)+'\n');
   console.log('Pack de test isolé : '+path.join(dest,'pack-echo.json'));
 }
+assert.equal(m.atlasPilotFormula({...runner,anarchyAtlasPilot:false}), null);
 console.log('Écho : Influence 5+ → 6+ → 6+ → 5+, impact du stim patch et persistance OK en simulation. Atlas Online non exécuté.');
