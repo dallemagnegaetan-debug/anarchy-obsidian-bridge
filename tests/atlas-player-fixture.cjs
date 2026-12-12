@@ -25,6 +25,7 @@ for (const [index,[key,label]] of nativeRolls.entries()) {
   template.players[key] = 'read';
 }
 const runner = {
+  statblock: true,
   'atlas-template': template.id,
   name: 'Écho — test Anarchy',
   type: 'Runner de test',
