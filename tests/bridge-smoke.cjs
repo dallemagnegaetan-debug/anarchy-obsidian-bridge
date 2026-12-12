@@ -52,7 +52,7 @@ async function main() {
           open() { modal = this; return this.onOpen(); }
           close() {}
         },
-        ItemView: class {},
+        ItemView: class {}, parseYaml: JSON.parse, stringifyYaml: JSON.stringify,
         Notice: class { constructor(text) { notices.push(text); } },
       };
     },
@@ -60,17 +60,17 @@ async function main() {
     window: {setInterval() {}},
     navigator: {clipboard: {async writeText(text) { clipboard = text; }}},
   };
-  vm.runInNewContext(bundle.files['main.js'] + '\nmodule.exports.smoke = {developmentTests, traitSeed, CARD_PATH};', context);
+  vm.runInNewContext(bundle.files['main.js'] + '\nmodule.exports.smoke = {developmentTests, traitSeed, CARD_PATH, RUNNER_TEMPLATE, RUNNER_TEMPLATE_PATH};', context);
   const Bridge = context.module.exports;
-  const {developmentTests, traitSeed, CARD_PATH} = Bridge.smoke;
+  const {developmentTests, traitSeed, CARD_PATH, RUNNER_TEMPLATE, RUNNER_TEMPLATE_PATH} = Bridge.smoke;
   const suite = developmentTests();
   assert.ok(suite.length > 0);
   assert.deepEqual(Array.from(suite.filter(r => r.status !== 'pass')), []);
   const bridge = new Bridge();
-  let metadataChanged, current, writes = 0;
+  let metadataChanged, current, activeFile, writes = 0;
   bridge.app = {
-    vault: {adapter}, workspace: {iterateAllLeaves() {}, on() {}},
-    metadataCache: {on(event, cb) { assert.equal(event, 'changed'); metadataChanged = cb; }},
+    vault: {adapter}, workspace: {iterateAllLeaves() {}, on() {}, getActiveFile(){return activeFile;}},
+    metadataCache: {on(event, cb) { assert.equal(event, 'changed'); const previous = metadataChanged; metadataChanged = async (...args) => {if(previous)await previous(...args);await cb(...args);}; }},
     fileManager: {async processFrontMatter(_file, cb) { writes++; cb(current); }},
   };
   bridge.manifest = manifest;
@@ -138,6 +138,31 @@ async function main() {
   await modal.contentEl.find('button', 'Importer les nouvelles cartes').onclick();
   assert.equal(files.get(CARD_PATH), changed);
   assert.ok(notices.some(s=>s.includes('Catalogue modifié')));
+  // Opt in from the actual registered Obsidian command. An existing modified card is never replaced.
+  activeFile=pc;
+  const noteBody='\n\n# Contenu MJ fictif inchangé';
+  const createNote=front=>'---\n'+JSON.stringify(front)+'\n---'+noteBody;
+  const noteFront={statblock:true,...eligible,anarchyAtlasPilot:false,traits:[],other:'MJ_SENTINEL'};
+  const initialTemplate={...RUNNER_TEMPLATE, customProperty:'leave intact'};
+  files.set(RUNNER_TEMPLATE_PATH,JSON.stringify(initialTemplate));
+  files.set(pc.path,createNote(noteFront));
+  const beforeEnable = JSON.parse(files.get(CARD_PATH));
+  await commands.get('player-trait-library').callback();
+  const enabled=JSON.parse(files.get(pc.path).split('---')[1]);
+  assert.equal(enabled.anarchyTraitCatalogueReady,'actif');
+  assert.equal(enabled.anarchyTraitCatalogue.length,31,'a separately edited homonym keeps precedence and is not published');
+  assert.equal(enabled.other,noteFront.other);
+  assert.ok(files.get(pc.path).endsWith(noteBody));
+  const afterEnable=JSON.parse(files.get(CARD_PATH));
+  assert.deepEqual(afterEnable.cards[0],beforeEnable.cards[0]);
+  assert.equal(JSON.parse(files.get(RUNNER_TEMPLATE_PATH)).customProperty,'leave intact');
+  assert.ok(!JSON.stringify(enabled.anarchyTraitCatalogue).includes('MJ_SENTINEL'));
+  current={...enabled,anarchyTraitChoice:enabled.anarchyTraitCatalogue[0].name};
+  await metadataChanged(pc,'',{frontmatter:current});
+  assert.equal(current.traits.length,1);
+  assert.equal(current.traits[0].active,false);
+  assert.equal(current.anarchyTraitChoice,undefined);
+  assert.match(current.anarchyTraitFeedback,/ajouté en référence/);
   console.log(`Bridge ${manifest.version}: ${suite.length} contrôles intégrés + diagnostic, import, restauration, doublon typographique et édition concurrente OK (Obsidian simulé).`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

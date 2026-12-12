@@ -9,9 +9,10 @@ const context = { module: { exports: {} }, require(id) {
   assert.equal(id, 'obsidian');
   return { Plugin: class {}, Modal: class {}, ItemView: class {} };
 } };
-vm.runInNewContext(bundle.files['main.js'] + '\nmodule.exports.fixture = {RUNNER_TEMPLATE, atlasPilotFormula, nativeWounds, woundAdd, woundCounters, clearLightCondition, changeStim, stimActive, advantageBalance, overlayModel, validate};', context);
+vm.runInNewContext(bundle.files['main.js'] + '\nmodule.exports.fixture = {RUNNER_TEMPLATE, traitSeed, playerTraitTemplate, playerTraitCatalogue, applyPlayerTraitRequest, atlasPilotFormula, nativeWounds, woundAdd, woundCounters, clearLightCondition, changeStim, stimActive, advantageBalance, overlayModel, validate};', context);
 const m = context.module.exports.fixture;
-const template = structuredClone(m.RUNNER_TEMPLATE);
+const template = m.playerTraitTemplate(structuredClone(m.RUNNER_TEMPLATE));
+assert.deepEqual(m.playerTraitTemplate(template),template);
 const nativeRolls = [
   ['anarchyAtlasPilotRoll', 'Influence automatique (pilote sans dés de risque)', '6d6cs>=5'],
   ['testInfluenceNormal', 'Influence normale (test, sans dés de risque)', '6d6cs>=5'],
@@ -42,6 +43,34 @@ const runner = {
 assert.ok(template.fields.some(f => f.key === 'skills'));
 assert.ok(template.fields.some(f => f.key === 'woundCounters'));
 const roundTrip = d => JSON.parse(JSON.stringify(d));
+const cards = roundTrip(m.traitSeed());
+cards[0].rules='GM_SENTINEL'; cards[0].description='GM_SENTINEL'; cards[0].image='09 - Médias/GM_SENTINEL.png';
+const publicTraits=roundTrip(m.playerTraitCatalogue(cards));
+assert.equal(publicTraits.length,32);
+assert.match(publicTraits[0].desc,/15000/);
+const publicList=publicTraits.map(({name,desc})=>({name,desc}));
+assert.ok(!JSON.stringify(publicList).includes('GM_SENTINEL'));
+Object.assign(runner,{anarchyTraitCatalogueReady:'actif',anarchyTraitCatalogue:publicList,
+  anarchyTraitFeedback:'Choisissez le nom exact du trait.'});
+const refRunner=roundTrip(runner);
+assert.equal(m.applyPlayerTraitRequest({...refRunner,anarchyTraitCatalogueReady:false,anarchyTraitChoice:cards[0].name},cards),false);
+refRunner.anarchyTraitChoice=cards[0].name.replaceAll('’',"'");
+assert.equal(m.applyPlayerTraitRequest(refRunner,cards),true);
+assert.equal(refRunner.traits.length,1);
+assert.equal(refRunner.traits[0].masterCardId,cards[0].id);
+assert.equal(refRunner.traits[0].active,false);
+assert.ok(!JSON.stringify(refRunner).includes('GM_SENTINEL'));
+assert.equal(refRunner.anarchyTraitChoice,undefined);
+refRunner.anarchyTraitChoice=cards[0].name;
+m.applyPlayerTraitRequest(refRunner,cards);
+assert.equal(refRunner.traits.length,1);
+assert.match(refRunner.anarchyTraitFeedback,/déjà/);
+refRunner.anarchyTraitChoice='trait.privé';
+m.applyPlayerTraitRequest(refRunner,cards);
+assert.equal(refRunner.traits.length,1);
+assert.match(refRunner.anarchyTraitFeedback,/non disponible/);
+assert.equal(refRunner.anarchy,runner.anarchy);
+
 function record(d, level) {
   const w = m.woundAdd(m.nativeWounds(d), level);
   assert.ok(w);

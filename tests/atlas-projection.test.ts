@@ -62,6 +62,18 @@ describe('Anarchy native Atlas player projection', () => {
       expect(found.value.roll).toBe(mode==='blocked'?undefined:formula);
     }
   });
+  it('projects the player catalog and editable request only on an enrolled runner', () => {
+    const active = draw(fixture.runner);
+    const list=active.abilities.find(c => c.tabs.some(t=>t.list==='anarchyTraitCatalogue'));
+    expect(list?.access).toBe('read');
+    expect(list?.tabs[0]?.entries).toHaveLength(32);
+    expect(JSON.stringify(active)).not.toContain('GM_SENTINEL');
+    const req=JSON.stringify(active.blocks);
+    expect(req).toContain('"key":"anarchyTraitChoice"');
+    const other=draw({...fixture.runner,anarchyTraitCatalogueReady:undefined});
+    expect(JSON.stringify(other)).not.toContain('anarchyTraitChoice');
+    expect(other.abilities.some(c=>c.tabs.some(t=>t.list==='anarchyTraitCatalogue'))).toBe(false);
+  });
   it('does not expose local Anarchy state or invent a remote expiration control', () => {
     const p = draw({...fixture.runner,anarchyWounds:{light:1,grave:0,incap:0,lightMax:2,graveMax:1,pending:true},
       woundCounters: fixture.runner.woundCounters.map((x: { used:number },i: number)=>({...x,used:i===0?1:0})),
