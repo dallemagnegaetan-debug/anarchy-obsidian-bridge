@@ -1,3 +1,8 @@
+# 0.13.20 — Synchronisation des blessures après guérison Atlas
+
+- Le compteur Atlas validé fait foi lors du recalcul des cases légères. Une ancienne valeur de trois blessures ne bloque plus le retrait ou la désactivation après guérison.
+- La dernière source reste protégée à trois blessures. Phénix conserve la troisième case quand l’ossature est retirée.
+
 # 0.13.19 — Ossature renforcée en plastique
 
 - La fenêtre d’ajout de la carte certifiée indique que la troisième case légère est automatique, que le bonus ne se cumule pas avec Phénix et que le coût reste manuel.
