@@ -1,3 +1,8 @@
+# 0.13.19 — Ossature renforcée en plastique
+
+- La fenêtre d’ajout de la carte certifiée indique que la troisième case légère est automatique, que le bonus ne se cumule pas avec Phénix et que le coût reste manuel.
+- La bibliothèque affiche « Case légère automatique » pour cette carte. Le calcul des blessures reste inchangé.
+
 # 0.13.18 — Ossature renforcée en plastique
 
 - La carte certifiée de l’ossature renforcée en plastique accorde la troisième case légère dès son ajout ou sa réactivation. Aucun calcul manuel nécessaire.
