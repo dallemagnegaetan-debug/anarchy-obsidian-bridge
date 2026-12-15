@@ -1,3 +1,13 @@
+# 0.13.21 — Weapon Automation
+
+- 27 profils documentés (23 de base, 4 Daegann), enrichissement des modèles correspondants déjà présents sans écraser leurs images, références ou descriptions. Les doublons admissibles sont masqués côté joueur, pas supprimés du coffre.
+- Ajout des armes depuis la Master Library, équipées/déséquipées sur la fiche, et raccourcis d’attaque. Les nouvelles armes sont déséquipées à l’acquisition.
+- Réutilisation du Dice Engine : compétence et spécialisation détenue, Agilité, RR, risque, avantages/désavantages et blessures. Portées autorisées et désavantage de portée ; arme à feu au contact gérée en combat rapproché sans spécialisation de tir.
+- VD fixe ou Force + bonus, résultat opposé, VD finale avec succès nets ; égalité à distance traitée comme réussite, égalité en mêlée soumise au choix du MJ. Complications critiques signalées, pas de dommage automatique en cas de désastre.
+- RR conditionnelle du smartlink, gyrostabilisateur ou tête chercheuse pour les quatre profils Daegann concernés ; seule l’arme utilisée participe au calcul de ses RR. Les autres effets spéciaux et l’application des blessures à la cible restent manuels.
+- Sources : livre de base VF p. 53–54, 66–68, 142 ; inventaire Daegann v3.4b p. 11–12. La couverture n’est pas exhaustive ; aucun profil incertain n’est automatiquement validé.
+- Vérification JavaScript et suite embarquée exécutées en V8 avec stubs Obsidian : 159 tests réussis, dont 18 nouveaux tests armes. Tests fonctionnels Obsidian/Atlas à effectuer après installation.
+
 # 0.13.20 — Synchronisation des blessures après guérison Atlas
 
 - Le compteur Atlas validé fait foi lors du recalcul des cases légères. Une ancienne valeur de trois blessures ne bloque plus le retrait ou la désactivation après guérison.
