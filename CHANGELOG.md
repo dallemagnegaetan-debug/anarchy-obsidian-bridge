@@ -1,3 +1,10 @@
+# 0.13.18 — Ossature renforcée en plastique
+
+- La carte certifiée de l’ossature renforcée en plastique accorde la troisième case légère dès son ajout ou sa réactivation. Aucun calcul manuel nécessaire.
+- Phénix et l’ossature partagent cette case dans Atlas. Désactiver ou retirer l’un conserve les blessures et la source restante.
+- Si la case est occupée, le retrait du dernier bonus est bloqué. Une capacité préexistante reste acquise.
+- La carte doit être certifiée dans la bibliothèque du coffre (livre de base VF, p. 158). La mise à jour conserve votre bibliothèque.
+
 # 0.13.17 — Phénix
 
 - Phénix actif fournit une troisième case légère sur la fiche et dans Atlas. Le gestionnaire reconnaît sa provenance.
