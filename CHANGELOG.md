@@ -1,3 +1,9 @@
+# 0.13.17 — Phénix
+
+- Phénix actif fournit une troisième case légère sur la fiche et dans Atlas. Le gestionnaire reconnaît sa provenance.
+- La désactivation et le retrait préservent les capacités préexistantes et bloquent la perte d’une blessure si la troisième case est occupée.
+- Pour une ancienne fiche à deux cases avec Phénix actif, ouvrir le gestionnaire de ressources et enregistrer les ressources.
+
 # 0.13.16 — Esprits mentors
 
 - La Master Library affiche les RR automatiques après validation pour les mentors.
