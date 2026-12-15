@@ -1,3 +1,14 @@
+# 0.13.22 — Armor Automation
+
+- 13 profils d’armures : six catégories standard, quatre atouts officiels et trois compléments Daegann (NBC, camouflage, Zoé seconde peau).
+- Enrichissement des cartes compatibles, conservation des images et références ; doublons admissibles masqués sans suppression des liens historiques.
+- Armures acquises déséquipées ; boutons Équiper/Déséquiper dans l’inventaire et calcul par cartes activable dans le HUD Armure.
+- Non-cumul des protections principales : une tenue principale, un bouclier et une sous-armure moulante, avec bonus hors cartes saisi explicitement pour éviter les doubles comptes. Le mode historique manuel reste inchangé tant que le joueur ne confirme pas la migration.
+- Synchronisation de la valeur Armure Atlas lors des changements via le Bridge, des seuils physiques, du HUD et de l’évaluation des dommages. Les RR de la tenue retenue sont prises en compte ; camouflage Zoé conditionnel à confirmer.
+- Protection contre une perte de catalogue : conservation de la dernière valeur Atlas et refus des recalculs incomplets lorsque des liens d’armures équipées manquent.
+- Sources : livre de base VF p. 68, 148–149 ; inventaire Daegann v3.4b p. 15. Les bonus d’augmentation ou de pouvoir non automatisés et les protections NBC restent manuels. Les modifications directes hors Bridge ne synchronisent pas automatiquement le champ natif.
+- Tests V8 avec stubs Obsidian : 174/174, dont 15 nouveaux tests armures. Validation du paquet depuis 0.13.21. Interface Obsidian/Atlas à vérifier après installation.
+
 # 0.13.21 — Weapon Automation
 
 - 27 profils documentés (23 de base, 4 Daegann), enrichissement des modèles correspondants déjà présents sans écraser leurs images, références ou descriptions. Les doublons admissibles sont masqués côté joueur, pas supprimés du coffre.
