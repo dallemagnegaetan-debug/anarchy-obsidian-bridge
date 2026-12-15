@@ -1,3 +1,9 @@
+# 0.13.16 — Esprits mentors
+
+- La Master Library affiche les RR automatiques après validation pour les mentors.
+- La fenêtre d’ajout précise le nombre de choix individuels et le traitement du coût. Le rappel de la bibliothèque des traits est corrigé.
+- Les règles et les choix enregistrés restent inchangés.
+
 # 0.13.15 — Mentor Spirits
 
 - La Master Library intègre 46 mentors et loas pour les joueurs et 4 mentors toxiques pour le MJ. Les règles du livre de base priment sur les doublons de Daegann v3.4b.
