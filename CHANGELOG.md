@@ -1,3 +1,17 @@
+# 0.13.25 — Weapon Configuration & Advanced Mechanics
+
+- Configuration par arme liée à la Master Library : sélection des accessoires et munitions possédés, sauvegarde dans la fiche Runner, contrôle des liens et des incompatibilités.
+- Modes intégrés pour Predator VI, Alpha Mk II/Combatgun, Steyr AUG CSL et Cavalier Arms Walker 2 ; VD, portées, spécialisation et type de dommage ajustés au profil sélectionné.
+- Modificateurs numériques de munitions et portées des lunettes compatibles. RR des accessoires confirmées par jet et limitées à l’arme utilisée ; plafond existant de 3 RR, pas de cumul laser/smartlink dans cette implémentation.
+- Risque minimal vérifié pour le fouet monofilament et les munitions concernées. Journal du jet enrichi du mode, des munitions et du type de dommage.
+- Effets de zone, conditions sur armure adverse, dépenses de points d’Anarchy, effets narratifs, focus astral, baïonnette et coûts/quantités restent manuels. Les restrictions de compatibilité sont conservatrices. Aucune dépense automatique.
+- 198 tests JS réussis avec stubs Obsidian, validation du paquet depuis 0.13.24 ; interface Obsidian/Atlas à tester.
+
+# 0.13.24 — Weapon Accessories & Ammunition
+
+- 18 références documentées (8 munitions et 10 accessoires, Daegann p. 13–14), catalogue et coûts.
+- 190 tests JS réussis ; effets encore manuels dans cette version.
+
 # 0.13.23 — Weapon Catalogue Completion
 
 - Reprise du catalogue Foundry exporté (581 entrées, dont 106 armes) et confrontation au livre de base VF (p. 142, 144, 152, 189) et aux tables complètes de Daegann v3.4b (p. 9–12), au-delà de son seul inventaire des atouts.
