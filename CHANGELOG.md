@@ -1,3 +1,12 @@
+# 0.13.23 — Weapon Catalogue Completion
+
+- Reprise du catalogue Foundry exporté (581 entrées, dont 106 armes) et confrontation au livre de base VF (p. 142, 144, 152, 189) et aux tables complètes de Daegann v3.4b (p. 9–12), au-delà de son seul inventaire des atouts.
+- 124 fiches d’armes de référence, dont 84 sourcées au livre de base et 40 au supplément (HK P60 également attesté par un personnage officiel). Les 100 entrées Foundry non archivées et non génériques sont couvertes ; quatre catégories génériques et deux archives de doublons ne constituent pas des modèles à ajouter. Les 35 lignes d’atouts du supplément sont couvertes, dont les deux couteaux à toxines distingués par leur nom complet.
+- 110 profils permettent les attaques standard ; 14 armes à résolution spéciale restent en gestion manuelle (aucun dommage fictif à zéro et aucun jet standard indu). Les effets complexes, modes secondaires, munitions, portées modifiées par accessoires et dommages alternatifs restent à confirmer par le MJ.
+- Modèles de marque indépendants, normalisation des alias orthographiques, coût, catégorie, niveau d’atout, VD, portée, spécialisation, RR documentées et références. Priorité au livre de base lors des divergences (notamment Yamaha Pulsar, Ingram Smartgun, Ares Alpha Mk II, Ranger Arms SM-6).
+- Les cartes importées dont la source correspond sont enrichies en place ; anciennes règles, effets modifiés et provenance précédente conservés dans les détails d’audit, illustrations et IDs préservés. Les doublons documentaires et catégories génériques ne sont pas supprimés. Les cartes personnalisées ou de source non reconnue ne sont pas automatiquement remplacées.
+- 187 tests JavaScript réussis avec stubs Obsidian (13 nouveaux tests), format de mise à jour validé depuis 0.13.22. Le coffre Obsidian et l’interface Atlas ne sont pas accessibles au test fonctionnel.
+
 # 0.13.22 — Armor Automation
 
 - 13 profils d’armures : six catégories standard, quatre atouts officiels et trois compléments Daegann (NBC, camouflage, Zoé seconde peau).
