@@ -6,7 +6,8 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const read = p => JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
-const [updater, cardsFile, runnersFile] = process.argv.slice(2);
+const legacy = process.argv.includes('--legacy');
+const [updater, cardsFile, runnersFile] = process.argv.slice(2).filter(x=>x!=='--legacy');
 if (!updater || !!cardsFile !== !!runnersFile) throw Error('Supply update.json alone or with cards.json and runners.json');
 class Stub {}
 const j = read(updater);
@@ -50,17 +51,31 @@ if(cardsFile){
  console.log(JSON.stringify(out,null,2));
  if(Object.values(out).some(x=>x.issues.length)) process.exitCode=2;
 } else {
- const all=mergeUtilityCards([]), kan=all.find(c=>c.name==='Kit d’effraction'), dup={...kan,id:'test.utility.public-duplicate'}, priv={...kan,id:'test.utility.private',visibility:'gm_only',details:{private:true}};
+ const all=mergeUtilityCards([]), kan=all.find(c=>c.name==='Kit d’effraction'), dup={...kan,id:'equipement.test-public-duplicate'}, priv={...kan,id:'equipement.test-private',visibility:'gm_only',details:{private:true}};
  const runner=(id,active=true)=>({equipment:[{masterCardId:id,active}]});
  const original=[kan,dup];
  assert.equal(automaticRR(runner(dup.id),'Furtivité','agility','Crochetage',original,false,new Set([dup.id+':'+dup.revision+':0'])).total,2);
  for(const [name,op] of Object.entries(operations)){
   const a=audit(original,[runner(dup.id),runner(kan.id),runner(dup.id,false)],op);
-  assert.deepEqual(a.issues.map(x=>[x.runner,x.reason,x.active]),[[1,'public-reference-no-longer-available',true],[3,'public-reference-no-longer-available',false]]);
-  assert.equal(automaticRR(runner(dup.id),'Furtivité','agility','Crochetage',op(original),false,new Set([dup.id+':'+dup.revision+':0'])).total,0);
+  assert.deepEqual(a.issues.map(x=>[x.runner,x.reason,x.active]),legacy?[[1,'public-reference-no-longer-available',true],[3,'public-reference-no-longer-available',false]]:[]);
+  assert.equal(automaticRR(runner(dup.id),'Furtivité','agility','Crochetage',op(original),false,new Set([dup.id+':'+dup.revision+':0'])).total,legacy?0:2);
   assert.equal(audit([priv],[runner(priv.id)],op).issues.length,0);
   assert.equal(audit(original,[runner('missing')],op).issues[0].reason,'existing-reference-missing-or-ambiguous');
-  console.log(name + ': removed and inactive links detected, canonical and private fixtures unchanged, missing link flagged');
+  if (!legacy) {
+   const candidate = op(original);
+   assert.equal(JSON.stringify(candidate.filter(c=>c.name===kan.name)),JSON.stringify(original));
+   assert.equal(JSON.stringify(op(candidate)),JSON.stringify(candidate));
+   const rr=(d,spec,conf)=>automaticRR(d,'Furtivité','agility',spec,candidate,false,conf).total;
+   const confirm=new Set([dup.id+':'+dup.revision+':0']);
+   assert.equal(rr(runner(dup.id),'Crochetage',new Set()),0);
+   assert.equal(rr(runner(dup.id),'Escamotage',confirm),0);
+   assert.equal(rr(runner(dup.id,false),'Crochetage',confirm),0);
+   const unpublished={...kan,id:'equipement.test-unpublished',visibility:'gm_only'};
+   const once=op([unpublished,dup]);
+   assert.equal(once.find(c=>c.id===dup.id).visibility,'players');
+   assert.equal(once.find(c=>c.id===unpublished.id).visibility,'gm_only');
+  }
+  console.log(name + (legacy ? ': reproduces lost public link' : ': keeps exact links and RR; inactive/unconfirmed/out-of-context still excluded'));
  }
  assert.throws(()=>audit(original,[],mergeUtilityCards));
 }
